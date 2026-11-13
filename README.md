@@ -34,10 +34,12 @@ from the last commit. **The release workflow has not run yet.**
 ## Try it in a container
 
 No WordPress needed. `docker compose up -d`, then `bin/dev-setup.sh` (installs WordPress, activates the plugin, makes a
-page with the shortcode). Open http://localhost:8890/plan-builder/ (admin: http://localhost:8890/wp-admin, admin /
+page with the shortcode). Open http://wp.localhost:8890/plan-builder/ (admin: http://wp.localhost:8890/wp-admin, admin /
 admin). Enter your settings under Settings > Simplified Travel. The plugin folder is mounted, so edits show at once.
-Stop with `docker compose down`; add `-v` to wipe the site. For local use only. The platform must allow the
-origin `http://localhost:8890` for the page to talk to it.
+The site is on `wp.localhost`, not `localhost`: browsers send every `localhost` cookie to every port, and the
+cookies from your other local apps can make the request too big (Apache answers 400 Bad Request, "Size of a request
+header field exceeds server limit"). Chrome and Firefox resolve `*.localhost` by themselves. Stop with `docker compose down`; add `-v` to wipe the site. For local use only. The platform must allow the
+origin `http://wp.localhost:8890` for the page to talk to it.
 
 ## Tests
 

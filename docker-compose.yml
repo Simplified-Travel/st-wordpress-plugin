@@ -1,5 +1,5 @@
 # A throwaway WordPress for trying the plugin: docker compose up -d, then bin/dev-setup.sh.
-# Site: http://localhost:8890 (admin: admin / admin). Nothing here is for production.
+# Site: http://wp.localhost:8890 (admin: admin / admin). Nothing here is for production.
 services:
     db:
         image: mariadb:11
