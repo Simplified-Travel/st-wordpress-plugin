@@ -23,7 +23,7 @@ The script loads only on a page that has the shortcode.
 
 ## Widget version
 
-`assets/plan-widget.js` is a pinned SDK release; the version is in `assets/WIDGET_VERSION` (now v0.1.0).
+`assets/plan-widget.js` is a pinned SDK release; the version is in `assets/WIDGET_VERSION` (now v0.2.0).
 To change it: `bin/update-widget.sh v0.2.0` (needs `gh` signed in, since the SDK repo is private), then commit.
 
 ## Releasing
