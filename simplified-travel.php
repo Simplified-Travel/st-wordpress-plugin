@@ -20,6 +20,7 @@ define( 'ST_VERSION', '0.1.0' );
 define( 'ST_PLUGIN_FILE', __FILE__ );
 define( 'ST_OPTION', 'st_settings' );
 
+require_once __DIR__ . '/includes/environments.php';
 require_once __DIR__ . '/includes/attributes.php';
 require_once __DIR__ . '/includes/settings.php';
 require_once __DIR__ . '/includes/shortcode.php';

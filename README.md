@@ -10,8 +10,11 @@ script. Plans are anonymous. WordPress-owned users and the proxy wait on platfor
 ## Use
 
 1. Install and activate the plugin (copy this folder to `wp-content/plugins/simplified-travel`).
-2. Settings > Simplified Travel: the API URL, planner, Supabase URL and public key, and optionally the realtime URL
-   and your own Google keys ([how to create them](https://github.com/Simplified-Travel/st-frontend-sdk/blob/main/docs/google-keys.md)).
+2. Settings > Simplified Travel: the **planner**, and optionally your own Google keys
+   ([how to create them](https://github.com/Simplified-Travel/st-frontend-sdk/blob/main/docs/google-keys.md)), the
+   flow and the longest trip. The API, Supabase and realtime addresses are built in and the same for every client; the
+   **Environment** switch is Production (live, the default) or Development (testing). While Development is on, the
+   settings page warns and visitors see a "Simplified Travel test environment" line above the widget.
 3. Put `[simplified_travel]` on a page. Options: `planner`, `flow` (`survey` or `conversation`), `max_days`,
    `locale`, or `plan_id` to show one saved plan instead of the builder. Keys and URLs are site settings only, so
    page editors cannot change them.
@@ -35,7 +38,7 @@ from the last commit. **The release workflow has not run yet.**
 
 No WordPress needed. `docker compose up -d`, then `bin/dev-setup.sh` (installs WordPress, activates the plugin, makes a
 page with the shortcode). Open http://wp.localhost:8890/plan-builder/ (admin: http://wp.localhost:8890/wp-admin, admin /
-admin). Enter your settings under Settings > Simplified Travel. The plugin folder is mounted, so edits show at once.
+admin). The setup script sets the planner (`leif`) and a `ST_API_URL` constant in `wp-config.php`, which points the plugin at the local platform (`http://localhost`). That constant is for our own testing only, deliberately not a setting; without it the plugin uses the Environment switch. The plugin folder is mounted, so edits show at once.
 The site is on `wp.localhost`, not `localhost`: browsers send every `localhost` cookie to every port, and the
 cookies from your other local apps can make the request too big (Apache answers 400 Bad Request, "Size of a request
 header field exceeds server limit"). Chrome and Firefox resolve `*.localhost` by themselves. Stop with `docker compose down`; add `-v` to wipe the site. For local use only. The platform must allow the

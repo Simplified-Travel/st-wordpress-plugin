@@ -12,11 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Field => array( label, type, help ). */
 function st_fields() {
 	return array(
-		'api_url'           => array( __( 'API URL', 'simplified-travel' ), 'url', __( 'The platform\'s address, for example https://api.example.com.', 'simplified-travel' ) ),
+		'environment'       => array( __( 'Environment', 'simplified-travel' ), 'environment', __( 'Production is the live Simplified Travel service. Choose Development only to test; visitors will see a test notice while it is on.', 'simplified-travel' ) ),
 		'planner'           => array( __( 'Planner', 'simplified-travel' ), 'text', __( 'The planner\'s context. A shortcode can override it with planner="...".', 'simplified-travel' ) ),
-		'supabase_url'      => array( __( 'Supabase URL', 'simplified-travel' ), 'url', __( 'Signs each visitor in anonymously so they can build a plan.', 'simplified-travel' ) ),
-		'supabase_key'      => array( __( 'Supabase public key', 'simplified-travel' ), 'text', __( 'The project\'s public (anon) key. It is meant to be in the page; never paste a secret key.', 'simplified-travel' ) ),
-		'realtime_url'      => array( __( 'Realtime URL', 'simplified-travel' ), 'url', __( 'Optional. Lets a plan appear as it is generated; without it the page waits for the finished plan.', 'simplified-travel' ) ),
 		'google_key'        => array( __( 'Google key', 'simplified-travel' ), 'text', __( 'Optional. Your own Google key for maps and photos, billed to your Google account. Restrict it to your website in Google\'s console.', 'simplified-travel' ) ),
 		'google_maps_key'   => array( __( 'Google maps key', 'simplified-travel' ), 'text', __( 'Optional. Use instead of the Google key for maps only.', 'simplified-travel' ) ),
 		'google_photos_key' => array( __( 'Google photos key', 'simplified-travel' ), 'text', __( 'Optional. Use instead of the Google key for photos only.', 'simplified-travel' ) ),
@@ -32,9 +29,8 @@ function st_sanitize_settings( $input ) {
 	foreach ( st_fields() as $key => $field ) {
 		$value = isset( $input[ $key ] ) ? trim( wp_unslash( (string) $input[ $key ] ) ) : '';
 		switch ( $field[1] ) {
-			case 'url':
-				// The realtime address is wss://, which esc_url_raw allows only when asked.
-				$value = '' === $value ? '' : esc_url_raw( $value, array( 'http', 'https', 'ws', 'wss' ) );
+			case 'environment':
+				$value = array_key_exists( $value, st_environments() ) ? $value : 'production';
 				break;
 			case 'number':
 				$value = '' === $value ? '' : (string) max( 1, min( 60, (int) $value ) );
@@ -85,6 +81,11 @@ function st_render_settings_page() {
 	$settings = get_option( ST_OPTION, array() );
 	echo '<div class="wrap"><h1>' . esc_html__( 'Simplified Travel', 'simplified-travel' ) . '</h1>';
 	echo '<p>' . esc_html__( 'Add the plan builder to a page with the shortcode', 'simplified-travel' ) . ' <code>[simplified_travel]</code>.</p>';
+	$api = st_environment( (array) $settings, defined( 'ST_API_URL' ) ? ST_API_URL : '' )['api_url'];
+	if ( 'development' === st_environment_name( (array) $settings ) ) {
+		echo '<div class="notice notice-warning"><p>' . esc_html__( 'The plugin is pointed at the Simplified Travel development environment. Switch to Production before the site goes live.', 'simplified-travel' ) . '</p></div>';
+	}
+	echo '<p>' . esc_html__( 'Talking to:', 'simplified-travel' ) . ' <code>' . esc_html( $api ) . '</code></p>';
 	echo '<form method="post" action="options.php">';
 	settings_fields( 'st_settings_group' );
 	echo '<table class="form-table" role="presentation">';
@@ -93,7 +94,16 @@ function st_render_settings_page() {
 		$name  = ST_OPTION . '[' . $key . ']';
 		$value = isset( $settings[ $key ] ) ? (string) $settings[ $key ] : '';
 		echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $field[0] ) . '</label></th><td>';
-		if ( 'select' === $field[1] ) {
+		if ( 'environment' === $field[1] ) {
+			echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '">';
+			foreach ( array(
+				'production'  => __( 'Production (live)', 'simplified-travel' ),
+				'development' => __( 'Development (testing)', 'simplified-travel' ),
+			) as $option => $label ) {
+				echo '<option value="' . esc_attr( $option ) . '"' . selected( st_environment_name( $settings ), $option, false ) . '>' . esc_html( $label ) . '</option>';
+			}
+			echo '</select>';
+		} elseif ( 'select' === $field[1] ) {
 			echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '">';
 			foreach ( array( '' => __( 'Planner default', 'simplified-travel' ), 'survey' => __( 'Survey', 'simplified-travel' ), 'conversation' => __( 'Conversation', 'simplified-travel' ) ) as $option => $label ) {
 				echo '<option value="' . esc_attr( $option ) . '"' . selected( $value, $option, false ) . '>' . esc_html( $label ) . '</option>';

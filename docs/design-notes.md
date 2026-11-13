@@ -87,6 +87,7 @@ None of it exists yet. It belongs in `st-platform`, not here (see `../st-platfor
 
 ## Things to remember
 
+- The planner's private `X-API-Key` (for the proxy design) becomes a settings field only when something uses it: password-type, never printed, masked on redisplay, optionally a `wp-config.php` constant. If a key identifies its planner, the Planner field goes away; check that on the platform first.
 - Keep the private key in PHP only. Never print it into a page or pass it to the widget.
 - The proxy must check ownership on every call, or any logged-in visitor could read or start another visitor's plan
   by guessing an id.
