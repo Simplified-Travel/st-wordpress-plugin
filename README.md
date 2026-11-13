@@ -23,6 +23,14 @@ The script loads only on a page that has the shortcode.
 `assets/plan-widget.js` is a pinned SDK release; the version is in `assets/WIDGET_VERSION` (now v0.1.0).
 To change it: `bin/update-widget.sh v0.2.0` (needs `gh` signed in, since the SDK repo is private), then commit.
 
+## Releasing
+
+Bump `Version` in `simplified-travel.php` and `ST_VERSION`, merge, then `git tag v0.2.0 && git push --tags`. The
+workflow lints, runs the tests, checks the tag matches the plugin version, and attaches
+`simplified-travel-<version>.zip` to a GitHub release. That zip is what a site owner uploads under Plugins > Add
+New > Upload (it holds only the plugin and the bundled widget). `bin/build-zip.sh` builds the same zip locally
+from the last commit. **The release workflow has not run yet.**
+
 ## Tests
 
 `php tests/attributes-test.php` and `php tests/wordpress-stubs-test.php`. The second uses stand-ins for the
