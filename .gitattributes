@@ -1,0 +1,9 @@
+# Left out of the installable zip (git archive)
+.github export-ignore
+.gitattributes export-ignore
+.gitignore export-ignore
+bin export-ignore
+docs export-ignore
+tests export-ignore
+CLAUDE.md export-ignore
+assets/plan-widget.js.sha256 export-ignore
