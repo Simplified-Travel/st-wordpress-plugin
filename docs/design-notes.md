@@ -1,6 +1,6 @@
 # WordPress plugin: design notes
 
-Status: **not started** (the repo was created 2026-11-12; these notes moved here from `st-frontend-sdk`). This collects everything decided or suggested so far about a WordPress plugin that
+Status: **first version built (the plain embed)** (the repo was created 2026-11-12; these notes moved here from `st-frontend-sdk`). This collects everything decided or suggested so far about a WordPress plugin that
 packages the SDK. Nothing here is built except the pieces marked "done". Items are marked **Decided**,
 **Idea** (suggested, not confirmed) or **Unknown** (needs checking).
 

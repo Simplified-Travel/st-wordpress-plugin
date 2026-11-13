@@ -3,10 +3,43 @@
 WordPress plugin that adds the Simplified Travel plan builder to a site. It bundles the built widget from
 [st-frontend-sdk](https://github.com/Simplified-Travel/st-frontend-sdk) (a pinned release, no CDN).
 
-Status: not started. The decisions so far, and the open questions, are in
+Status: first version, the **plain embed**. The widget runs in the visitor's browser and the plugin delivers the
+script. Plans are anonymous. WordPress-owned users and the proxy wait on platform work; see
 [docs/design-notes.md](docs/design-notes.md).
+
+## Use
+
+1. Install and activate the plugin (copy this folder to `wp-content/plugins/simplified-travel`).
+2. Settings > Simplified Travel: the API URL, planner, Supabase URL and public key, and optionally the realtime URL
+   and your own Google keys ([how to create them](https://github.com/Simplified-Travel/st-frontend-sdk/blob/main/docs/google-keys.md)).
+3. Put `[simplified_travel]` on a page. Options: `planner`, `flow` (`survey` or `conversation`), `max_days`,
+   `locale`, or `plan_id` to show one saved plan instead of the builder. Keys and URLs are site settings only, so
+   page editors cannot change them.
+
+The script loads only on a page that has the shortcode.
 
 ## Widget version
 
-The widget file is `assets/plan-widget.js`, downloaded from an SDK release (`gh release download vX.Y.Z -R
-Simplified-Travel/st-frontend-sdk`). The pinned version and its sha256 will be recorded when the build script exists.
+`assets/plan-widget.js` is a pinned SDK release; the version is in `assets/WIDGET_VERSION` (now v0.1.0).
+To change it: `bin/update-widget.sh v0.2.0` (needs `gh` signed in, since the SDK repo is private), then commit.
+
+## Releasing
+
+Bump `Version` in `simplified-travel.php` and `ST_VERSION`, merge, then `git tag v0.2.0 && git push --tags`. The
+workflow lints, runs the tests, checks the tag matches the plugin version, and attaches
+`simplified-travel-<version>.zip` to a GitHub release. That zip is what a site owner uploads under Plugins > Add
+New > Upload (it holds only the plugin and the bundled widget). `bin/build-zip.sh` builds the same zip locally
+from the last commit. **The release workflow has not run yet.**
+
+## Try it in a container
+
+No WordPress needed. `docker compose up -d`, then `bin/dev-setup.sh` (installs WordPress, activates the plugin, makes a
+page with the shortcode). Open http://localhost:8890/plan-builder/ (admin: http://localhost:8890/wp-admin, admin /
+admin). Enter your settings under Settings > Simplified Travel. The plugin folder is mounted, so edits show at once.
+Stop with `docker compose down`; add `-v` to wipe the site. For local use only. The platform must allow the
+origin `http://localhost:8890` for the page to talk to it.
+
+## Tests
+
+`php tests/attributes-test.php` and `php tests/wordpress-stubs-test.php`. The second uses stand-ins for the
+WordPress functions, so it checks our logic, not the integration. The plugin has been run in a real WordPress (the container above): see the PR for what was checked.
