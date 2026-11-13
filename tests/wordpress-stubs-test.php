@@ -1,0 +1,55 @@
+<?php
+// Run: php tests/wordpress-stubs-test.php
+// Exercises the shortcode and settings cleaning with small stand-ins for the WordPress functions they call.
+// This is not WordPress: it proves our logic, not the integration (the settings page, enqueueing).
+define( 'ABSPATH', __DIR__ );
+$GLOBALS['hooks']    = array();
+$GLOBALS['enqueued'] = array();
+$GLOBALS['option']   = array();
+function add_action( $n, $cb ) { $GLOBALS['hooks'][ $n ][] = $cb; }
+function add_filter( $n, $cb ) { $GLOBALS['hooks'][ $n ][] = $cb; }
+function add_shortcode( $n, $cb ) { $GLOBALS['hooks']['shortcode'][ $n ] = $cb; }
+function register_setting() {}
+function add_options_page() {}
+function plugin_basename( $f ) { return basename( $f ); }
+function __( $s ) { return $s; }
+function esc_html__( $s ) { return $s; }
+function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+function esc_url( $s ) { return $s; }
+function esc_url_raw( $u, $p = array() ) { $s = parse_url( $u, PHP_URL_SCHEME ); return in_array( $s, $p, true ) ? $u : ''; }
+function sanitize_text_field( $s ) { return trim( strip_tags( $s ) ); }
+function wp_unslash( $s ) { return $s; }
+function get_option( $n, $d = false ) { return $GLOBALS['option'][ $n ] ?? $d; }
+function shortcode_atts( $pairs, $atts ) { return array_merge( $pairs, array_intersect_key( $atts, $pairs ) ); }
+function wp_enqueue_script( $h ) { $GLOBALS['enqueued'][] = $h; }
+
+define( 'ST_PLUGIN_FILE', __DIR__ . '/../simplified-travel.php' );
+define( 'ST_OPTION', 'st_settings' );
+define( 'ST_VERSION', '0.1.0' );
+require __DIR__ . '/../includes/attributes.php';
+require __DIR__ . '/../includes/settings.php';
+require __DIR__ . '/../includes/shortcode.php';
+
+$fail = 0;
+function expect( $name, $ok ) { global $fail; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; $fail += $ok ? 0 : 1; }
+
+$GLOBALS['option']['st_settings'] = array( 'api_url' => 'https://api.example.com', 'google_key' => 'a"b<c' );
+$html = st_shortcode( array( 'planner' => 'x"><script>' ) );
+expect( 'builder element', 0 === strpos( $html, '<div data-st-plan data-mode="kiosk"' ) );
+expect( 'attribute values are escaped', false === strpos( $html, '<script>' ) && false !== strpos( $html, '&quot;' ) );
+expect( 'script enqueued on use', array( 'simplified-travel' ) === $GLOBALS['enqueued'] );
+
+$clean = st_sanitize_settings( array(
+	'api_url' => 'javascript:alert(1)', 'realtime_url' => 'wss://rt.example.com:6001/app/K?protocol=7',
+	'max_days' => '999', 'flow' => 'evil', 'planner' => ' <b>leif</b> ', 'unknown' => 'x',
+) );
+expect( 'javascript: URL dropped', '' === $clean['api_url'] );
+expect( 'wss kept for realtime', 0 === strpos( $clean['realtime_url'], 'wss://' ) );
+expect( 'max days capped', '60' === $clean['max_days'] );
+expect( 'flow limited to known values', '' === $clean['flow'] );
+expect( 'text cleaned', 'leif' === $clean['planner'] );
+expect( 'unknown fields dropped', ! isset( $clean['unknown'] ) );
+$tag = $GLOBALS['hooks']['script_loader_tag'][0]( '<script src="x"></script>', 'simplified-travel' );
+expect( 'optimiser opt-out on our script only', false !== strpos( $tag, 'data-no-optimize' ) && '<script src="y">' === $GLOBALS['hooks']['script_loader_tag'][0]( '<script src="y">', 'other' ) );
+exit( $fail ? 1 : 0 );
