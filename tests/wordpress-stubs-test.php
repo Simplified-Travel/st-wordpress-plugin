@@ -27,6 +27,7 @@ function wp_enqueue_script( $h ) { $GLOBALS['enqueued'][] = $h; }
 define( 'ST_PLUGIN_FILE', __DIR__ . '/../simplified-travel.php' );
 define( 'ST_OPTION', 'st_settings' );
 define( 'ST_VERSION', '0.1.0' );
+require __DIR__ . '/../includes/environments.php';
 require __DIR__ . '/../includes/attributes.php';
 require __DIR__ . '/../includes/settings.php';
 require __DIR__ . '/../includes/shortcode.php';
@@ -34,22 +35,27 @@ require __DIR__ . '/../includes/shortcode.php';
 $fail = 0;
 function expect( $name, $ok ) { global $fail; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; $fail += $ok ? 0 : 1; }
 
-$GLOBALS['option']['st_settings'] = array( 'api_url' => 'https://api.example.com', 'google_key' => 'a"b<c' );
+$GLOBALS['option']['st_settings'] = array( 'google_key' => 'a"b<c' );
 $html = st_shortcode( array( 'planner' => 'x"><script>' ) );
 expect( 'builder element', 0 === strpos( $html, '<div data-st-plan data-mode="kiosk"' ) );
 expect( 'attribute values are escaped', false === strpos( $html, '<script>' ) && false !== strpos( $html, '&quot;' ) );
 expect( 'script enqueued on use', array( 'simplified-travel' ) === $GLOBALS['enqueued'] );
 
 $clean = st_sanitize_settings( array(
-	'api_url' => 'javascript:alert(1)', 'realtime_url' => 'wss://rt.example.com:6001/app/K?protocol=7',
+	'api_url' => 'https://evil.example', 'environment' => 'staging', 'realtime_url' => 'wss://rt.example.com',
 	'max_days' => '999', 'flow' => 'evil', 'planner' => ' <b>leif</b> ', 'unknown' => 'x',
 ) );
-expect( 'javascript: URL dropped', '' === $clean['api_url'] );
-expect( 'wss kept for realtime', 0 === strpos( $clean['realtime_url'], 'wss://' ) );
+expect( 'api and realtime addresses are no longer settings', ! isset( $clean['api_url'] ) && ! isset( $clean['realtime_url'] ) );
+expect( 'unknown environment becomes production', 'production' === $clean['environment'] );
+expect( 'development kept', 'development' === st_sanitize_settings( array( 'environment' => 'development' ) )['environment'] );
 expect( 'max days capped', '60' === $clean['max_days'] );
 expect( 'flow limited to known values', '' === $clean['flow'] );
 expect( 'text cleaned', 'leif' === $clean['planner'] );
 expect( 'unknown fields dropped', ! isset( $clean['unknown'] ) );
+$GLOBALS['option']['st_settings'] = array( 'environment' => 'development' );
+$dev = st_shortcode( array() );
+expect( 'test notice shown on development', false !== strpos( $dev, 'st-test-environment' ) && false !== strpos( $dev, 'api.development.simplified.travel' ) );
+expect( 'no notice on production', false === strpos( $html, 'st-test-environment' ) );
 $tag = $GLOBALS['hooks']['script_loader_tag'][0]( '<script src="x"></script>', 'simplified-travel' );
 expect( 'optimiser opt-out on our script only', false !== strpos( $tag, 'data-no-optimize' ) && '<script src="y">' === $GLOBALS['hooks']['script_loader_tag'][0]( '<script src="y">', 'other' ) );
 exit( $fail ? 1 : 0 );

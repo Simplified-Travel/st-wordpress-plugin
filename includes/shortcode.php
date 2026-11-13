@@ -41,11 +41,17 @@ add_filter(
 
 function st_shortcode( $atts ) {
 	$atts       = shortcode_atts( array_fill_keys( st_shortcode_keys(), '' ), is_array( $atts ) ? $atts : array(), 'simplified_travel' );
-	$attributes = st_build_attributes( (array) get_option( ST_OPTION, array() ), $atts );
+	$settings   = (array) get_option( ST_OPTION, array() );
+	$attributes = st_build_attributes( $settings, $atts, defined( 'ST_API_URL' ) ? ST_API_URL : '' );
 
 	wp_enqueue_script( 'simplified-travel' );
 
-	$html = '<div data-st-plan';
+	// While pointed at the test environment, say so on the page, so it is not left on by accident.
+	$html = '';
+	if ( 'development' === st_environment_name( $settings ) ) {
+		$html .= '<p class="st-test-environment" role="status" style="margin:0 0 8px;font-size:14px;color:#8a4b00">' . esc_html__( 'Simplified Travel test environment', 'simplified-travel' ) . '</p>';
+	}
+	$html .= '<div data-st-plan';
 	foreach ( $attributes as $name => $value ) {
 		$html .= ' ' . esc_attr( $name ) . '="' . esc_attr( $value ) . '"';
 	}
