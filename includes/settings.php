@@ -123,7 +123,7 @@ function st_render_settings_page() {
 add_filter(
 	'plugin_action_links_' . plugin_basename( ST_PLUGIN_FILE ),
 	function ( $links ) {
-		array_unshift( $links, '<a href="' . esc_url( admin_url( 'options-general.php?page=simplified-travel' ) ) . '">' . esc_html__( 'Settings', 'simplified-travel-planner' ) . '</a>' );
+		array_unshift( $links, '<a href="' . esc_url( admin_url( 'options-general.php?page=simplified-travel-planner' ) ) . '">' . esc_html__( 'Settings', 'simplified-travel-planner' ) . '</a>' );
 		return $links;
 	}
 );

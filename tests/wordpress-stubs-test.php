@@ -10,7 +10,8 @@ function add_action( $n, $cb ) { $GLOBALS['hooks'][ $n ][] = $cb; }
 function add_filter( $n, $cb ) { $GLOBALS['hooks'][ $n ][] = $cb; }
 function add_shortcode( $n, $cb ) { $GLOBALS['hooks']['shortcode'][ $n ] = $cb; }
 function register_setting() {}
-function add_options_page() {}
+function add_options_page( $t, $m, $c, $slug ) { $GLOBALS['menu_slug'] = $slug; }
+function admin_url( $p ) { return 'http://example.test/wp-admin/' . $p; }
 function plugin_basename( $f ) { return basename( $f ); }
 function __( $s ) { return $s; }
 function esc_html__( $s ) { return $s; }
@@ -58,4 +59,8 @@ expect( 'test notice shown on development', false !== strpos( $dev, 'st-test-env
 expect( 'no notice on production', false === strpos( $html, 'st-test-environment' ) );
 $tag = $GLOBALS['hooks']['script_loader_tag'][0]( '<script src="x"></script>', 'simplified-travel-planner' );
 expect( 'optimiser opt-out on our script only', false !== strpos( $tag, 'data-no-optimize' ) && '<script src="y">' === $GLOBALS['hooks']['script_loader_tag'][0]( '<script src="y">', 'other' ) );
+// The Settings link on the Plugins list must open the page the plugin registered (a mismatch gives "not allowed to access this page").
+foreach ( $GLOBALS['hooks']['admin_menu'] as $cb ) { $cb(); }
+$links = $GLOBALS['hooks']['plugin_action_links_simplified-travel-planner.php'][0]( array() );
+expect( 'settings link points at the registered settings page', isset( $GLOBALS['menu_slug'] ) && false !== strpos( $links[0], 'page=' . $GLOBALS['menu_slug'] . '"' ) );
 exit( $fail ? 1 : 0 );
