@@ -24,7 +24,7 @@ function get_option( $n, $d = false ) { return $GLOBALS['option'][ $n ] ?? $d; }
 function shortcode_atts( $pairs, $atts ) { return array_merge( $pairs, array_intersect_key( $atts, $pairs ) ); }
 function wp_enqueue_script( $h ) { $GLOBALS['enqueued'][] = $h; }
 
-define( 'ST_PLUGIN_FILE', __DIR__ . '/../simplified-travel.php' );
+define( 'ST_PLUGIN_FILE', __DIR__ . '/../simplified-travel-planner.php' );
 define( 'ST_OPTION', 'st_settings' );
 define( 'ST_VERSION', '0.1.0' );
 require __DIR__ . '/../includes/environments.php';
@@ -39,7 +39,7 @@ $GLOBALS['option']['st_settings'] = array( 'google_key' => 'a"b<c' );
 $html = st_shortcode( array( 'planner' => 'x"><script>' ) );
 expect( 'builder element', 0 === strpos( $html, '<div data-st-plan data-mode="kiosk"' ) );
 expect( 'attribute values are escaped', false === strpos( $html, '<script>' ) && false !== strpos( $html, '&quot;' ) );
-expect( 'script enqueued on use', array( 'simplified-travel' ) === $GLOBALS['enqueued'] );
+expect( 'script enqueued on use', array( 'simplified-travel-planner' ) === $GLOBALS['enqueued'] );
 
 $clean = st_sanitize_settings( array(
 	'api_url' => 'https://evil.example', 'environment' => 'staging', 'realtime_url' => 'wss://rt.example.com',
@@ -56,6 +56,6 @@ $GLOBALS['option']['st_settings'] = array( 'environment' => 'development' );
 $dev = st_shortcode( array() );
 expect( 'test notice shown on development', false !== strpos( $dev, 'st-test-environment' ) && false !== strpos( $dev, 'api.development.simplified.travel' ) );
 expect( 'no notice on production', false === strpos( $html, 'st-test-environment' ) );
-$tag = $GLOBALS['hooks']['script_loader_tag'][0]( '<script src="x"></script>', 'simplified-travel' );
+$tag = $GLOBALS['hooks']['script_loader_tag'][0]( '<script src="x"></script>', 'simplified-travel-planner' );
 expect( 'optimiser opt-out on our script only', false !== strpos( $tag, 'data-no-optimize' ) && '<script src="y">' === $GLOBALS['hooks']['script_loader_tag'][0]( '<script src="y">', 'other' ) );
 exit( $fail ? 1 : 0 );
