@@ -6,7 +6,7 @@ wp() { docker compose run --rm -T cli wp "$@"; }
 until wp core version >/dev/null 2>&1; do sleep 2; done
 wp core is-installed 2>/dev/null || wp core install --url=http://wp.localhost:8890 --title="ST plugin test" \
   --admin_user=admin --admin_password=admin --admin_email=admin@example.test --skip-email
-wp plugin activate simplified-travel
+wp plugin activate simplified-travel-planner
 # Our own testing: aim the plugin at the local platform (not a setting, so clients can't do this)
 wp config set ST_API_URL http://localhost --type=constant >/dev/null
 wp option update st_settings '{"environment":"production","planner":"leif"}' --format=json >/dev/null

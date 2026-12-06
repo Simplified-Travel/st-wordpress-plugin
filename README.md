@@ -9,7 +9,7 @@ script. Plans are anonymous. WordPress-owned users and the proxy wait on platfor
 
 ## Use
 
-1. Install and activate the plugin (copy this folder to `wp-content/plugins/simplified-travel`).
+1. Install and activate the plugin (copy this folder to `wp-content/plugins/simplified-travel-planner`).
 2. Settings > Simplified Travel: the **planner**, and optionally your own Google keys
    ([how to create them](https://github.com/Simplified-Travel/st-frontend-sdk/blob/main/docs/google-keys.md)), the
    flow and the longest trip. The API, Supabase and realtime addresses are built in and the same for every client; the
@@ -21,6 +21,15 @@ script. Plans are anonymous. WordPress-owned users and the proxy wait on platfor
 
 The script loads only on a page that has the shortcode.
 
+### Replacing an older "Simplified Travel" plugin
+
+The plugin's folder and name are `simplified-travel-planner` ("Simplified Travel Planner"). A site may already have an
+older plugin called "Simplified Travel" (folder `simplified-travel`), for example one built for the site before this
+one. Deactivate and delete it first (Plugins > Installed Plugins), then install this one, so the two never run side
+by side. This plugin does not touch the older plugin's settings. If you had an earlier 0.1.x release of *this* plugin
+under the old folder name, the same swap applies; the settings (`st_settings`) and the `[simplified_travel]`
+shortcode carry over unchanged.
+
 ## Widget version
 
 `assets/plan-widget.js` is a pinned SDK release; the version is in `assets/WIDGET_VERSION` (now v0.2.0).
@@ -28,9 +37,9 @@ To change it: `bin/update-widget.sh v0.2.0` (needs `gh` signed in, since the SDK
 
 ## Releasing
 
-Bump `Version` in `simplified-travel.php` and `ST_VERSION`, merge, then `git tag v0.2.0 && git push --tags`. The
+Bump `Version` in `simplified-travel-planner.php` and `ST_VERSION`, merge, then `git tag v0.2.0 && git push --tags`. The
 workflow lints, runs the tests, checks the tag matches the plugin version, and attaches
-`simplified-travel-<version>.zip` to a GitHub release. That zip is what a site owner uploads under Plugins > Add
+`simplified-travel-planner-<version>.zip` to a GitHub release. That zip is what a site owner uploads under Plugins > Add
 New > Upload (it holds only the plugin and the bundled widget). `bin/build-zip.sh` builds the same zip locally
 from the last commit. **The release workflow has not run yet.**
 

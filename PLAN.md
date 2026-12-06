@@ -5,7 +5,7 @@ Where the plugin stands (2026-11-13). The design notes and open questions are in
 
 ## Where things stand
 
-**Released:** `v0.1.1` (GitHub release with `simplified-travel-0.1.1.zip`), bundling SDK widget `v0.2.0`. A `v*` tag
+**Released:** `v0.1.1` (GitHub release with `simplified-travel-0.1.1.zip, then simplified-travel-planner-<version>.zip from the next release`), bundling SDK widget `v0.2.0`. A `v*` tag
 runs `.github/workflows/release.yml`: lint, the two PHP test scripts, a check that the tag matches the plugin
 `Version`, then the zip. This is the **plain embed**: the widget runs in the visitor's browser, plans are anonymous.
 
@@ -59,5 +59,5 @@ released zip was unpacked and its widget checksum matched the SDK release.
 5. **The proxy and the API-key field**, which wait on platform work (external reference on a plan, creating and
    starting plans with a planner key, channel signing with the key). The key becomes a password-type field, never
    printed; if a key identifies its planner, the Planner field goes away (confirm on the platform first).
-6. A "Customizing" page in the docs from the example that worked: `wp_add_inline_script( 'simplified-travel', $js,
+6. A "Customizing" page in the docs from the example that worked: `wp_add_inline_script( 'simplified-travel-planner', $js,
    'after' )` with `SimplifiedTravel.configure({ messages, templates })`, and CSS in `wp_head`.
