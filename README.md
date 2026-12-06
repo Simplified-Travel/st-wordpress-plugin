@@ -15,6 +15,8 @@ script. Plans are anonymous. WordPress-owned users and the proxy wait on platfor
    flow and the longest trip. The API, Supabase and realtime addresses are built in and the same for every client; the
    **Environment** switch is Production (live, the default) or Development (testing). While Development is on, the
    settings page warns and visitors see a "Simplified Travel test environment" line above the widget.
+   **Google Map ID** is a Map ID from Google Cloud, not a key; it is only used by a skin that draws interactive maps
+   (printed as `data-google-map-id`).
 3. Put `[simplified_travel]` on a page. Options: `planner`, `flow` (`survey` or `conversation`), `max_days`,
    `locale`, or `plan_id` to show one saved plan instead of the builder. Keys and URLs are site settings only, so
    page editors cannot change them.
@@ -32,8 +34,12 @@ shortcode carry over unchanged.
 
 ## Widget version
 
-`assets/plan-widget.js` is a pinned SDK release; the version is in `assets/WIDGET_VERSION` (now v0.2.0).
-To change it: `bin/update-widget.sh v0.2.0` (needs `gh` signed in, since the SDK repo is private), then commit.
+`assets/plan-widget.js` is a pinned SDK build; the version is in `assets/WIDGET_VERSION`.
+
+**Now: `main-1bf661f`, an unreleased build of SDK `main` (PR #33).** The last SDK release, v0.2.0, is older than the skinning
+guide: it has no `ctx.part`, `ctx.regeneration`, `transformText`, the transport question or `data-st-state`, which a custom skin
+needs. This build is the one the Visit Thunder Bay and Chatt Hills demos use. **Replace it with a released version
+(`bin/update-widget.sh vX.Y.Z`, needs `gh` signed in since the SDK repo is private) before publishing a plugin release.**
 
 ## Releasing
 

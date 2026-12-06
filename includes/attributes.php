@@ -20,6 +20,7 @@ function st_attribute_map() {
 		'max_days'          => 'data-max-days',
 		'google_key'        => 'data-google-key',
 		'google_maps_key'   => 'data-google-maps-key',
+		'google_map_id'     => 'data-google-map-id',
 		'google_photos_key' => 'data-google-photos-key',
 	);
 }

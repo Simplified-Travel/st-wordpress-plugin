@@ -15,12 +15,12 @@ function check( $name, $actual, $expected ) {
 	}
 }
 
-$settings = array( 'planner' => 'leif', 'google_key' => 'KEY', 'flow' => '' );
+$settings = array( 'planner' => 'leif', 'google_key' => 'KEY', 'google_map_id' => 'MAPID', 'flow' => '' );
 $prod      = st_environments()['production'];
 
 check( 'builder by default', st_build_attributes( $settings, array() ), array(
 	'data-mode' => 'kiosk', 'data-api-url' => 'https://api.simplified.travel', 'data-supabase-url' => $prod['supabase_url'],
-	'data-supabase-key' => $prod['supabase_key'], 'data-realtime-url' => $prod['realtime_url'], 'data-planner' => 'leif', 'data-google-key' => 'KEY',
+	'data-supabase-key' => $prod['supabase_key'], 'data-realtime-url' => $prod['realtime_url'], 'data-planner' => 'leif', 'data-google-key' => 'KEY', 'data-google-map-id' => 'MAPID',
 ) );
 check( 'production is the default and an unknown name', array( st_environment_name( array() ), st_environment_name( array( 'environment' => 'nope' ) ) ), array( 'production', 'production' ) );
 check( 'development api address', st_build_attributes( array( 'environment' => 'development' ), array() )['data-api-url'], 'https://api.development.simplified.travel' );
@@ -33,6 +33,7 @@ check( 'shortcode overrides planner and flow', st_build_attributes( $settings, a
 check( 'a plan id shows that plan, not the builder', isset( st_build_attributes( $settings, array( 'plan_id' => 'abc' ) )['data-mode'] ), false );
 check( 'plan id passed on', st_build_attributes( $settings, array( 'plan_id' => 'abc' ) )['data-plan-id'], 'abc' );
 check( 'keys cannot be set from a shortcode', st_build_attributes( $settings, array( 'google_key' => 'EVIL' ) )['data-google-key'], 'KEY' );
+check( 'the map id cannot be set from a shortcode', st_build_attributes( $settings, array( 'google_map_id' => 'EVIL' ) )['data-google-map-id'], 'MAPID' );
 check( 'empty values left out', array_key_exists( 'data-flow', st_build_attributes( $settings, array() ) ), false );
 
 exit( $failures ? 1 : 0 );
