@@ -153,6 +153,18 @@ own Google access) maps and photos both appeared.
   addresses to allow, including `localhost` for testing.
 - The widget should log a console warning when a map or photo request is refused (SDK).
 
+**Update:** the plugin now has a **Google Map ID** field (`data-google-map-id`) and the Map ID was moved out of the maps-key field.
+With the key and Map ID set, the skin's interactive day maps and the photos work. The settings page still does not test the keys.
+
+### 11a. High (verified): interactive maps are not in the plugin, and the page-level approach has a trap
+
+The Visit Thunder Bay demo draws interactive Google maps in its own page script, not in the widget. Doing the same on WordPress
+meant the skin carries `maps.js` (loaded after the widget). The trap: the widget redraws its DOM as a plan streams in, which
+detaches the map's element; putting it back drops Google's advanced markers, so the maps showed no pins. The fix is to keep each
+day's map and markers and re-add the markers whenever the element is put back. Every skin will hit this.
+- Move the interactive day map into the SDK (as a `ctx.part('map')` option when a Maps key and Map ID are given) or into the plugin,
+  so a client does not write this, and so the guide stops describing a page-script workaround.
+
 ### 12. Medium (verified): a client skin has no supported place to live
 
 The skin is two files that must load after the widget and before it mounts, only on pages that use the shortcode. With no plugin
