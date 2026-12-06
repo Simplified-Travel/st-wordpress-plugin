@@ -7,5 +7,6 @@ docs export-ignore
 tests export-ignore
 CLAUDE.md export-ignore
 assets/plan-widget.js.sha256 export-ignore
+assets/plan-widget-conversation.js.sha256 export-ignore
 docker-compose.yml export-ignore
 PLAN.md export-ignore

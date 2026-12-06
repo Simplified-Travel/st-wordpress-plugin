@@ -34,16 +34,14 @@ shortcode carry over unchanged.
 
 ## Widget version
 
-`assets/plan-widget.js` is a pinned SDK build; the version is in `assets/WIDGET_VERSION`.
-
-**Now: `main-1bf661f`, an unreleased build of SDK `main` (PR #33).** The last SDK release, v0.2.0, is older than the skinning
-guide: it has no `ctx.part`, `ctx.regeneration`, `transformText`, the transport question or `data-st-state`, which a custom skin
-needs. This build is the one the Visit Thunder Bay and Chatt Hills demos use. **Replace it with a released version
-(`bin/update-widget.sh vX.Y.Z`, needs `gh` signed in since the SDK repo is private) before publishing a plugin release.**
+`assets/plan-widget.js` and `assets/plan-widget-conversation.js` are a pinned SDK release; the version is in `assets/WIDGET_VERSION`
+(now **v0.3.0**). The conversation script is loaded by the widget, from the same folder, only on a page that uses the conversation
+flow; the two files must come from the same release. To change them: `bin/update-widget.sh vX.Y.Z` (needs `gh` signed in, since the
+SDK repo is private), then commit `assets/`.
 
 ## Releasing
 
-Bump `Version` in `simplified-travel-planner.php` and `ST_VERSION`, merge, then `git tag v0.2.0 && git push --tags`. The
+Bump `Version` in `simplified-travel-planner.php` and `ST_VERSION`, merge, then `git tag vX.Y.Z && git push --tags`. The
 workflow lints, runs the tests, checks the tag matches the plugin version, and attaches
 `simplified-travel-planner-<version>.zip` to a GitHub release. That zip is what a site owner uploads under Plugins > Add
 New > Upload (it holds only the plugin and the bundled widget). `bin/build-zip.sh` builds the same zip locally
