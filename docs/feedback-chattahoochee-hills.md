@@ -122,6 +122,77 @@ and a plan built through production, are still untested** (same as PLAN.md's lis
 I set the options with WP-CLI and did not open Settings > Simplified Travel in the browser. Check it on this site (the
 site has Yoast, Gravity Forms, The Events Calendar and others, which can add noise to admin pages).
 
+## Round 2: building the client's design on the plugin (2026-12-05)
+
+The client sent a design (a panel of questions on the left, the plan on the right). It was built once as a skin (`skin.css` plus
+`templates.js`) and used on a standalone page and on the WordPress page. What it showed:
+
+### 10. High (verified): the bundled widget is older than the skinning guide
+
+The plugin bundles widget `v0.2.0` (13 Nov). The SDK has had 27 commits since, and the skinning guide describes that newer SDK.
+A skin written from the guide failed on the bundled widget with `TypeError: ctx.part is not a function`, and the plan never drew.
+Also missing from v0.2.0: `ctx.regeneration` and `ctx.media`, `transformText`, `experience` on a stop, the transport question,
+`data-st-state`, the moving progress bar. There is no SDK release after v0.2.0.
+- Cut an SDK release (v0.3.0) and a plugin release that bundles it **before** any client skin is built on the plugin.
+- The guide should say which release each feature needs, or the plugin docs should name the minimum widget version.
+- For this install the installed copy's `assets/plan-widget.js` was replaced with the build the Visit Thunder Bay demo uses
+  (not committed; the repo's own PLAN describes this way of trying an unreleased widget).
+
+### 11. High (verified): wrong Google settings break maps and photos silently
+
+Someone saved the settings page with a Google key and a Google **Map ID** (`3e0a2dbababfaec8e49287ff`) in the "Google maps key"
+field. The page printed it as `data-google-maps-key`, and the plan came out with **no maps and no photos** and no message
+anywhere (the widget leaves out what fails; the settings page does not check). On the same plan with no keys set (the platform's
+own Google access) maps and photos both appeared.
+- The plugin has **no Map ID field**, and the widget's interactive day maps (which the Visit Thunder Bay demo has) are not in the
+  plugin at all. A client who has a Map ID will put it where it does not belong. Add a Map ID setting and the interactive map, or
+  say plainly in the field help that only static maps are supported.
+- Validate on save: a key starts `AIza` and is about 39 characters; warn when it does not. Better, **Test keys** on the settings page
+  (one Static Maps and one Places Photo request, with Google's own error text) and a visible warning when the last test failed.
+- A key restricted to other web addresses fails from the client's site and from localhost; the help text should say which
+  addresses to allow, including `localhost` for testing.
+- The widget should log a console warning when a map or photo request is refused (SDK).
+
+**Update:** the plugin now has a **Google Map ID** field (`data-google-map-id`) and the Map ID was moved out of the maps-key field.
+With the key and Map ID set, the skin's interactive day maps and the photos work. The settings page still does not test the keys.
+
+### 11a. High (verified): interactive maps are not in the plugin, and the page-level approach has a trap
+
+The Visit Thunder Bay demo draws interactive Google maps in its own page script, not in the widget. Doing the same on WordPress
+meant the skin carries `maps.js` (loaded after the widget). The trap: the widget redraws its DOM as a plan streams in, which
+detaches the map's element; putting it back drops Google's advanced markers, so the maps showed no pins. The fix is to keep each
+day's map and markers and re-add the markers whenever the element is put back. Every skin will hit this.
+- Move the interactive day map into the SDK (as a `ctx.part('map')` option when a Maps key and Map ID are given) or into the plugin,
+  so a client does not write this, and so the guide stops describing a page-script workaround.
+
+### 12. Medium (verified): a client skin has no supported place to live
+
+The skin is two files that must load after the widget and before it mounts, only on pages that use the shortcode. With no plugin
+feature for this, they went into the **client's child theme** with a small `inc/` file (`wp_enqueue_script` depending on the plugin's
+`simplified-travel-planner` handle, priority 20, only when `has_shortcode()`), which worked: the widget mounts after footer scripts
+run, so `SimplifiedTravel.configure()` was in time. A client without a child theme has nowhere to put it.
+- Document that exact pattern (the handle name is part of the plugin's public surface now; keep it stable).
+- Settings fields for **Custom CSS** and a **skin script** (already in the plan), or a "Skin" upload of one CSS and one JS file.
+- The brand CSS custom properties (`--st-brand-*`) and the `.st-root` hook worked for tokens; the guide's `#plan` selectors do not
+  suit a shortcode (no id), so the docs should use `.st-root` or a wrapper class the shortcode can add (`class=""` attribute).
+
+### 13. Medium (verified): small SDK gaps found while skinning
+
+- The `progress` template's `values` (the survey answers, per the guide) was empty, so a skin that shows the answers beside the
+  progress had to remember them itself at form submit.
+- `progress.thoughts` is newest first (the guide does not say).
+- The map and photo parts leave an empty element when there is nothing to show; a skin has to hide `:empty`.
+- A planner's Share and Print only appear when the planner enables them; the Chatt Hills planner has both off, so a skin cannot
+  show them. (Not a bug; worth a line in the planner onboarding.)
+- The widget root is a size container, so `@container` queries in a skin respond to the planner's own width, not the window's.
+  This worked well and should be in the guide as the way to make a skin responsive on WordPress.
+
+### 14. Low (verified): plugin settings keep what a person saves
+
+Opening Settings > Simplified Travel and saving it changed `environment` to `development` (so the test notice appeared) alongside
+the keys above. Fine, but it is easy to leave a client on Development by accident; the plan already has a warning, and the page's
+test line did show.
+
 ## Docs we need (feeds the "documentation for humans and agents" task)
 
 - **Install and set up** for a client: upload the zip, check for the old stub plugin, enter the planner, add the
