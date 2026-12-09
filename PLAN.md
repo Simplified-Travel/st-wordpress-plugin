@@ -5,11 +5,10 @@ Where the plugin stands (2026-12-05; first written 2026-11-13). The design notes
 
 ## Where things stand
 
-**Released:** `v0.1.1` (GitHub release with `simplified-travel-0.1.1.zip`, bundling SDK widget `v0.2.0`). **Next: `0.2.0`** (PR #9),
-the renamed plugin (**Simplified Travel Planner**, folder `simplified-travel-planner`; the `[simplified_travel]` shortcode and the
-`st_settings` option are unchanged) bundling SDK widget **`v0.3.0`** and its `plan-widget-conversation.js`. A `v*` tag runs
-`.github/workflows/release.yml`: lint, the two PHP test scripts, a check that the tag matches the plugin `Version`, then the zip
-(**the workflow has not run yet**). This is the **plain embed**: the widget runs in the visitor's browser, plans are anonymous.
+**Released:** `v0.2.0` (the renamed plugin, **Simplified Travel Planner**, folder `simplified-travel-planner`; the `[simplified_travel]`
+shortcode and the `st_settings` option are unchanged), bundling SDK widget `v0.3.0`. **Next: `0.3.0`**, bundling SDK widget `v0.4.0`
+(the interests question in the default form) and its `plan-widget-conversation.js`. A `v*` tag runs `.github/workflows/release.yml`:
+lint, the two PHP test scripts, a check that the tag matches the plugin `Version`, then the zip. This is the **plain embed**: the widget runs in the visitor's browser, plans are anonymous.
 
 First real install: the Chattahoochee Hills site (a block theme on WP Engine). What it showed, and the follow-up list for
 client-agnostic changes, is in [docs/feedback-chattahoochee-hills.md](docs/feedback-chattahoochee-hills.md) and
