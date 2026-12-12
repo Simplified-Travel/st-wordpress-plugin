@@ -5,10 +5,10 @@ Where the plugin stands (2026-12-05; first written 2026-11-13). The design notes
 
 ## Where things stand
 
-**Released:** `v0.3.0` (the renamed plugin, **Simplified Travel Planner**, folder `simplified-travel-planner`; the `[simplified_travel]`
-shortcode and the `st_settings` option are unchanged), bundling SDK widget `v0.4.0` (the interests question in the default form).
-**Next: `0.4.0`**, bundling SDK widget `v0.5.0`: while one stop is replaced, its progress shows in its place in the day, which a
-custom skin draws from `ctx.regeneration.pending` (see the SDK's `docs/skinning.md`). A `v*` tag runs `.github/workflows/release.yml`:
+**Released:** `v0.4.0` (the renamed plugin, **Simplified Travel Planner**, folder `simplified-travel-planner`; the `[simplified_travel]`
+shortcode and the `st_settings` option are unchanged), bundling SDK widget `v0.5.0` (a replaced stop's progress shows in its place).
+**Next: `0.5.0`**, bundling SDK widget `v0.6.0`: the widget's base text size follows the page (`--st-font-size` defaults to
+`inherit`), so tools like OneTap that change the page text size now resize it. A custom skin that sets a px size keeps it. A `v*` tag runs `.github/workflows/release.yml`:
 lint, the two PHP test scripts, a check that the tag matches the plugin `Version`, then the zip. This is the **plain embed**: the widget runs in the visitor's browser, plans are anonymous.
 
 First real install: the Chattahoochee Hills site (a block theme on WP Engine). What it showed, and the follow-up list for
