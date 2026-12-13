@@ -23,4 +23,5 @@ define( 'ST_OPTION', 'st_settings' );
 require_once __DIR__ . '/includes/environments.php';
 require_once __DIR__ . '/includes/attributes.php';
 require_once __DIR__ . '/includes/settings.php';
+require_once __DIR__ . '/includes/design.php';
 require_once __DIR__ . '/includes/shortcode.php';

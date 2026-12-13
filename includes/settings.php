@@ -23,6 +23,14 @@ function st_fields() {
 	);
 }
 
+/**
+ * Fields kept in the settings but not shown on the screen. Flow is hidden for now: clients should not change it.
+ * Remove it from this list to show it again; a shortcode can still set flow="...".
+ */
+function st_hidden_fields() {
+	return array( 'flow' );
+}
+
 /** Clean what was submitted. Only known fields are kept. */
 function st_sanitize_settings( $input ) {
 	$input = is_array( $input ) ? $input : array();
@@ -80,7 +88,18 @@ function st_render_settings_page() {
 		return;
 	}
 	$settings = get_option( ST_OPTION, array() );
+	$tab = isset( $_GET['tab'] ) && 'design' === $_GET['tab'] ? 'design' : 'settings'; // phpcs:ignore WordPress.Security.NonceVerification
+	$url = admin_url( 'options-general.php?page=simplified-travel-planner' );
 	echo '<div class="wrap"><h1>' . esc_html__( 'Simplified Travel', 'simplified-travel-planner' ) . '</h1>';
+	echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Simplified Travel', 'simplified-travel-planner' ) . '">';
+	echo '<a class="nav-tab' . ( 'settings' === $tab ? ' nav-tab-active' : '' ) . '" href="' . esc_url( $url ) . '"' . ( 'settings' === $tab ? ' aria-current="page"' : '' ) . '>' . esc_html__( 'Settings', 'simplified-travel-planner' ) . '</a>';
+	echo '<a class="nav-tab' . ( 'design' === $tab ? ' nav-tab-active' : '' ) . '" href="' . esc_url( $url . '&tab=design' ) . '"' . ( 'design' === $tab ? ' aria-current="page"' : '' ) . '>' . esc_html__( 'Design', 'simplified-travel-planner' ) . '</a>';
+	echo '</nav>';
+	if ( 'design' === $tab ) {
+		st_render_design_tab();
+		echo '</div>';
+		return;
+	}
 	echo '<p>' . esc_html__( 'Add the plan builder to a page with the shortcode', 'simplified-travel-planner' ) . ' <code>[simplified_travel]</code>.</p>';
 	$api = st_environment( (array) $settings, defined( 'ST_API_URL' ) ? ST_API_URL : '' )['api_url'];
 	if ( 'development' === st_environment_name( (array) $settings ) ) {
@@ -91,6 +110,9 @@ function st_render_settings_page() {
 	settings_fields( 'st_settings_group' );
 	echo '<table class="form-table" role="presentation">';
 	foreach ( st_fields() as $key => $field ) {
+		if ( in_array( $key, st_hidden_fields(), true ) ) {
+			continue;
+		}
 		$id    = 'st_' . $key;
 		$name  = ST_OPTION . '[' . $key . ']';
 		$value = isset( $settings[ $key ] ) ? (string) $settings[ $key ] : '';
