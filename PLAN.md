@@ -5,10 +5,10 @@ Where the plugin stands (2026-12-05; first written 2026-11-13). The design notes
 
 ## Where things stand
 
-**Released:** `v0.4.0` (the renamed plugin, **Simplified Travel Planner**, folder `simplified-travel-planner`; the `[simplified_travel]`
-shortcode and the `st_settings` option are unchanged), bundling SDK widget `v0.5.0` (a replaced stop's progress shows in its place).
-**Next: `0.5.0`**, bundling SDK widget `v0.6.0`: the widget's base text size follows the page (`--st-font-size` defaults to
-`inherit`), so tools like OneTap that change the page text size now resize it. A custom skin that sets a px size keeps it. A `v*` tag runs `.github/workflows/release.yml`:
+**Released:** `v0.5.0` (the widget's base text size follows the page, so tools like OneTap that change the text size resize it; SDK widget `v0.6.0`).
+**Next: `0.6.0`**, bundling SDK widget `v0.6.1`: replacing a stop no longer makes the page jump, and the stop's label stays beside its
+progress. It adds a **Design** tab to the settings page (starter text and a download of `docs/PLANNER-DESIGN-GUIDE.md`, for changing the
+planner's look with an AI assistant) and hides the Flow setting for now (`st_hidden_fields()`). A `v*` tag runs `.github/workflows/release.yml`:
 lint, the two PHP test scripts, a check that the tag matches the plugin `Version`, then the zip. This is the **plain embed**: the widget runs in the visitor's browser, plans are anonymous.
 
 First real install: the Chattahoochee Hills site (a block theme on WP Engine). What it showed, and the follow-up list for
