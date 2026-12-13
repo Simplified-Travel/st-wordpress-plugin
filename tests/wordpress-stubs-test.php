@@ -23,6 +23,14 @@ function sanitize_text_field( $s ) { return trim( strip_tags( $s ) ); }
 function wp_unslash( $s ) { return $s; }
 function get_option( $n, $d = false ) { return $GLOBALS['option'][ $n ] ?? $d; }
 function shortcode_atts( $pairs, $atts ) { return array_merge( $pairs, array_intersect_key( $atts, $pairs ) ); }
+function esc_attr__( $s ) { return $s; }
+function esc_textarea( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+function wp_json_encode( $v ) { return json_encode( $v ); }
+function plugins_url( $p, $f ) { return 'http://example.test/wp-content/plugins/simplified-travel-planner/' . $p; }
+function current_user_can() { return true; }
+function settings_fields() {}
+function submit_button() {}
+function selected( $a, $b, $echo = true ) { return (string) $a === (string) $b ? ' selected' : ''; }
 function wp_enqueue_script( $h ) { $GLOBALS['enqueued'][] = $h; }
 
 define( 'ST_PLUGIN_FILE', __DIR__ . '/../simplified-travel-planner.php' );
@@ -31,6 +39,7 @@ define( 'ST_VERSION', '0.1.0' );
 require __DIR__ . '/../includes/environments.php';
 require __DIR__ . '/../includes/attributes.php';
 require __DIR__ . '/../includes/settings.php';
+require __DIR__ . '/../includes/design.php';
 require __DIR__ . '/../includes/shortcode.php';
 
 $fail = 0;
@@ -63,4 +72,13 @@ expect( 'optimiser opt-out on our script only', false !== strpos( $tag, 'data-no
 foreach ( $GLOBALS['hooks']['admin_menu'] as $cb ) { $cb(); }
 $links = $GLOBALS['hooks']['plugin_action_links_simplified-travel-planner.php'][0]( array() );
 expect( 'settings link points at the registered settings page', isset( $GLOBALS['menu_slug'] ) && false !== strpos( $links[0], 'page=' . $GLOBALS['menu_slug'] . '"' ) );
+// The Design tab points the assistant at a guide that exists, and the settings page offers the tab.
+expect( 'the design guide ships with the plugin', is_file( st_design_guide_path() ) );
+expect( 'starter text names the guide', false !== strpos( st_design_prompt(), st_design_guide_path() ) );
+ob_start(); st_render_design_tab(); $tab = ob_get_clean();
+expect( 'design tab has the starter text, copy button and download', false !== strpos( $tab, 'st-design-prompt' ) && false !== strpos( $tab, 'st-copy-prompt' ) && false !== strpos( $tab, 'PLANNER-DESIGN-GUIDE.md' ) );
+$_GET['tab'] = 'design'; ob_start(); st_render_settings_page(); $page = ob_get_clean();
+expect( 'settings page shows the design tab on request, without the form', false !== strpos( $page, 'nav-tab-active' ) && false !== strpos( $page, 'st-design-prompt' ) && false === strpos( $page, 'options.php' ) );
+unset( $_GET['tab'] ); ob_start(); st_render_settings_page(); $page = ob_get_clean();
+expect( 'settings tab keeps the form and hides Flow', false !== strpos( $page, 'options.php' ) && false === strpos( $page, 'st_flow' ) );
 exit( $fail ? 1 : 0 );
