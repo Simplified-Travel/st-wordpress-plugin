@@ -35,7 +35,7 @@ shortcode carry over unchanged.
 ## Widget version
 
 `assets/plan-widget.js` and `assets/plan-widget-conversation.js` are a pinned SDK release; the version is in `assets/WIDGET_VERSION`
-(now **v0.6.0**). The conversation script is loaded by the widget, from the same folder, only on a page that uses the conversation
+(now **v0.6.1**). The conversation script is loaded by the widget, from the same folder, only on a page that uses the conversation
 flow; the two files must come from the same release. To change them: `bin/update-widget.sh vX.Y.Z` (needs `gh` signed in, since the
 SDK repo is private), then commit `assets/`.
 
